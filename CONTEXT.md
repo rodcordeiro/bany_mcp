@@ -1,16 +1,18 @@
 # Banky MCP
 
-Servidor de consulta analítica do Banky: o agente lê Transactions e Feedbacks de um User, sem criar lançamento, sem revisar Feedback e sem treinar modelo.
+Servidor MCP do Banky para consultar Transactions e Feedbacks e cadastrar lançamentos de crédito e débito no cliente local.
 
-## Cadastro pelo chat (planejado)
+## Cadastro pelo chat
 
-**Lançamento pelo chat** — cadastro individual de uma Transaction de crédito ou débito, solicitado pelo titular no seu cliente MCP local. A categoria indica o sentido do lançamento.
+**Lançamento pelo chat** — registro solicitado pelo titular no cliente MCP local. Recebimentos de terceiros são receitas (créditos) e envios a terceiros são pagamentos (débitos). Nos lançamentos simples, a categoria indica o sentido do lançamento.
 
-**Prévia do lançamento** — dados da transação que o titular revisa antes da gravação. A prévia é exibida sem persistir a transação.
+**Transferência** — movimentação entre duas contas cadastradas do mesmo titular. A API gera duas Transactions vinculadas pelo mesmo `batchId`, com saída na origem e entrada no destino. Pelo chat, o MCP identifica origem, destino, valor e data, exibe uma única prévia e chama a API de transferência após a confirmação explícita.
 
-**Confirmação do lançamento** — aprovação explícita do titular para gravar a transação exibida na prévia. Vale por dez minutos e deve ser refeita se os dados mudarem ou o MCP reiniciar. Reenviar uma confirmação não pode duplicar o lançamento.
+**Prévia do lançamento** — dados do lançamento simples ou da transferência que o titular revisa antes da gravação. A prévia é exibida sem persistir o lançamento.
 
-Quando a data é omitida, a prévia usa a data de hoje. Conta e categoria podem ser sugeridas quando a correspondência é clara. Quando houver ambiguidade, o titular escolhe antes da prévia.
+**Confirmação do lançamento** — aprovação explícita do titular para gravar a transação exibida na prévia. A prévia vale por dez minutos e é refeita se os dados mudarem ou o MCP reiniciar antes da confirmação. Se a resposta da gravação se perder, a mesma operação pode ser consultada após reiniciar.
+
+Quando a data é omitida, a prévia usa a data de hoje. Conta e categoria podem ser sugeridas quando a correspondência é clara. Quando houver ambiguidade, o titular escolhe antes da prévia. Se a descrição da transferência for omitida, a prévia sugere uma descrição com os nomes das duas contas.
 
 ## Language
 

@@ -8,6 +8,13 @@ import type { Pool } from 'mysql2/promise';
 import { z } from 'zod';
 
 import type { AppConfig } from './config.js';
+import { BankyApi } from './banky-api.js';
+import { prepareTransactionTool, TransactionPreviews } from './transaction-previews.js';
+import {
+  confirmTransactionTool,
+  recoverTransactionTool,
+  TransactionOperations,
+} from './transaction-operations.js';
 import {
   detectExpenseAnomalies,
   getFeedbackOverview,
@@ -126,6 +133,11 @@ function asErrorResult(message: string) {
 }
 
 export async function startMcpServer(pool: Pool, config: AppConfig) {
+  const bankyApi = BankyApi.fromConfig(config);
+  const previews = bankyApi && new TransactionPreviews(bankyApi);
+  const operations = bankyApi && previews &&
+    new TransactionOperations(bankyApi, previews, config.BANKY_OPERATION_STATE_DIR);
+  const writesEnabled = config.BANKY_TRANSACTION_WRITES;
   const server = new Server(
     {
       name: config.MCP_SERVER_NAME,
@@ -141,6 +153,8 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     return {
       tools: [
+        ...(operations ? [recoverTransactionTool] : []),
+        ...(operations && writesEnabled ? [prepareTransactionTool, confirmTransactionTool] : []),
         {
           name: 'transactions_overview',
           description: 'Returns summary metrics for income, expense, net, sync status and top categories.',
@@ -275,6 +289,18 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
     try {
       const name = request.params.name;
       const args = parseArgs(request.params.arguments);
+
+      if (name === prepareTransactionTool.name && previews) {
+        if (!writesEnabled) return asErrorResult('Banky transaction writes are disabled locally.');
+        return asTextResult(await previews.prepare(args));
+      }
+      if (name === confirmTransactionTool.name && operations) {
+        if (!writesEnabled) return asErrorResult('Banky transaction writes are disabled locally.');
+        return asTextResult(await operations.confirm(args));
+      }
+      if (name === recoverTransactionTool.name && operations) {
+        return asTextResult(await operations.recover(args));
+      }
 
       if (name === 'transactions_overview') {
         const input = overviewInputSchema.parse(args);

@@ -1,7 +1,7 @@
 # bany-mcp
 
-Servidor MCP TypeScript via stdio para analise read-only de transacoes e
-feedbacks do ecossistema Banky. O checkout local chama `bany_mcp`; no Knowledge
+Servidor MCP TypeScript via stdio para consultas analíticas e cadastro local de
+créditos e débitos. O checkout local chama `bany_mcp`; no Knowledge
 Repo Nero o projeto foi registrado como `bany-mcp`.
 
 ## Como Usar Este Contexto
@@ -10,6 +10,8 @@ Repo Nero o projeto foi registrado como `bany-mcp`.
 | --- | --- |
 | Glossario (Net vs Saldo, Feedback legado) | `CONTEXT.md` |
 | Spec grelhada de *contrato* | `docs/spec-contrato-e-dominio.md` |
+| Cadastro de crédito e débito pelo chat | `docs/adrs/0001-cadastro-de-transacoes-pela-api.md` |
+| Transferências entre contas pelo chat | `docs/adrs/0002-transferencias-pelo-chat.md` |
 | Entender entrypoint e pastas | `.agents/references/structure.md` |
 | Entender runtime, transporte e config | `.agents/references/runtime.md` |
 | Entender tools e contratos MCP | `.agents/references/contracts.md` |
@@ -23,6 +25,7 @@ Repo Nero o projeto foi registrado como `bany-mcp`.
 
 - Use `$nero` para contexto de knowledge.
 - Use `$banky-mcp-tools` para consultas de transacoes e feedbacks via MCP Banky.
+- Para cadastrar crédito ou débito, exiba a prévia e aguarde a aprovação explícita antes de chamar `transactions_confirm`. Se o resultado for indeterminado, consulte a mesma referência com `transactions_recover`.
 - Preserve o transporte stdio; stdout pertence ao JSON-RPC.
 - Nao logue segredos, connection strings, valores de `.env` ou payloads sensiveis.
 - Tools devem manter schema explicito e erro sem ecoar valor sensivel.
