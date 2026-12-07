@@ -2,11 +2,11 @@
 
 ## Status
 
-Decisão aprovada. Implementação pendente.
+Decisão aprovada. Implementação disponível na API 1.6.0 e no MCP 0.3.0 após a publicação das versões.
 
 ## Contexto
 
-O titular quer cadastrar créditos e débitos pelo chat no seu MCP local. As ferramentas analíticas usam MySQL diretamente com acesso somente leitura. A Banky API oferece `POST /api/v1/transactions` com JWT e obtém o titular do usuário autenticado. Hoje, o serviço grava a transação antes de disparar a atualização do saldo e consulta conta e categoria por ID.
+O titular quer cadastrar créditos e débitos pelo chat no seu MCP local. As ferramentas analíticas usam MySQL diretamente com acesso somente leitura. A Banky API oferece `POST /api/v1/transactions` com JWT e obtém o titular do usuário autenticado. Antes desta decisão, o serviço gravava a transação antes de disparar a atualização do saldo e consultava conta e categoria por ID.
 
 ## Decisão
 
