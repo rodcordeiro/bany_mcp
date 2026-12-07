@@ -1,5 +1,7 @@
 # Catalogo de tools
 
+Tools de consulta (MySQL somente leitura). As de lancamento (`transactions_prepare`, `transactions_confirm`, `transactions_recover`) estao em [Lancamento pelo chat](registration.md).
+
 Todas as propriedades sao opcionais no protocolo, mas `ownerId` e obrigatorio para tools de transacao quando `DEFAULT_OWNER_ID` nao estiver configurado. `days` usa `DEFAULT_LOOKBACK_DAYS` quando omitido.
 
 ## Transacoes
