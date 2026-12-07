@@ -2,6 +2,16 @@
 
 Servidor de consulta analítica do Banky: o agente lê Transactions e Feedbacks de um User, sem criar lançamento, sem revisar Feedback e sem treinar modelo.
 
+## Cadastro pelo chat (planejado)
+
+**Lançamento pelo chat** — cadastro individual de uma Transaction de crédito ou débito, solicitado pelo titular no seu cliente MCP local. A categoria indica o sentido do lançamento.
+
+**Prévia do lançamento** — dados da transação que o titular revisa antes da gravação. A prévia é exibida sem persistir a transação.
+
+**Confirmação do lançamento** — aprovação explícita do titular para gravar a transação exibida na prévia. Vale por dez minutos e deve ser refeita se os dados mudarem ou o MCP reiniciar. Reenviar uma confirmação não pode duplicar o lançamento.
+
+Quando a data é omitida, a prévia usa a data de hoje. Conta e categoria podem ser sugeridas quando a correspondência é clara. Quando houver ambiguidade, o titular escolhe antes da prévia.
+
 ## Language
 
 Os termos **User**, **Account**, **Saldo**, **Category**, **Transaction**, **Transfer**, **Credit payment**, **Feedback**, **Status de negócio** e **usedForTraining** são os da API principal. Abaixo só o que este servidor precisa distinguir.
