@@ -74,6 +74,7 @@ test('prepares through stdio using only the authenticated catalog', async t => {
       BANKY_API_URL: `http://127.0.0.1:${fixture.address().port}/api/v1`,
       BANKY_API_USERNAME: 'test-login',
       BANKY_API_PASSWORD: 'secret-fixture',
+      BANKY_TRANSACTION_WRITES: 'true',
     },
   });
   const client = new Client({ name: 'preview-test', version: '0.0.0' });
@@ -92,6 +93,19 @@ test('prepares through stdio using only the authenticated catalog', async t => {
   }
 
   const debit = { direction: 'debit', value: 12.5, description: 'Almoço', category: 'alimentacao' };
+  for (const invalid of [
+    { ...debit, description: '   ' },
+    { ...debit, description: 'é'.repeat(256) },
+    { ...debit, date: '1970-01-01' },
+    { ...debit, date: '2038-01-20' },
+    { ...debit, date: '2038-02-30' },
+  ]) {
+    const result = await prepare(invalid);
+    assert.equal(result.status, 'invalid_input');
+    assert.equal(result.guidance.length, 1);
+  }
+  assert.equal(loginCount, 0);
+
   assert.deepEqual((await prepare({ ...debit, account: 'Carteira' })).accounts, [
     { id: 'account-1', name: 'Carteira' },
     { id: 'account-2', name: 'Carteira' },
@@ -109,6 +123,11 @@ test('prepares through stdio using only the authenticated catalog', async t => {
   assert.equal(preview.date, `${now.getFullYear()}-${month}-${day}`);
   const lifetime = Date.parse(preview.expiresAt) - now.getTime();
   assert.ok(lifetime > 590_000 && lifetime <= 600_000);
+  const boundaryPreview = await prepare({
+    ...debit, account: 'account-2', description: '🍽'.repeat(255), date: '2038-01-19',
+  });
+  assert.equal(boundaryPreview.status, 'awaiting_confirmation');
+  assert.equal(boundaryPreview.date, '2038-01-19');
   assert.equal(loginCount, 2);
   assert.deepEqual(transactionWrites, []);
 });

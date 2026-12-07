@@ -7,16 +7,26 @@ import { accountSchema, categorySchema, type BankyApi } from './banky-api.js';
 const previewLifetimeMs = 10 * 60 * 1000;
 const direction = z.enum(['credit', 'debit']);
 const nonempty = z.string().trim().min(1);
+const earliestTransactionDate = '1970-01-02';
+const latestTransactionDate = '2038-01-19';
+const descriptionRequirement = 'Use a description between 1 and 255 characters.';
+const dateRequirement = `Use YYYY-MM-DD between ${earliestTransactionDate} and ${latestTransactionDate}.`;
+const transactionDate = z.iso.date()
+  .refine(value => value >= earliestTransactionDate && value <= latestTransactionDate)
+  .describe(dateRequirement);
 const accountChoice = accountSchema.pick({ id: true, name: true });
 type Choice = z.infer<typeof accountChoice>;
 
 const prepareInput = z.strictObject({
   direction: direction.optional(),
   value: z.number().finite().positive().optional(),
-  description: nonempty.optional(),
+  description: nonempty
+    .refine(value => Array.from(value).length <= 255)
+    .describe(descriptionRequirement)
+    .optional(),
   account: nonempty.optional(),
   category: nonempty.optional(),
-  date: z.iso.date().optional(),
+  date: transactionDate.optional(),
 });
 
 export const prepareTransactionTool = {
@@ -90,7 +100,11 @@ export class TransactionPreviews {
     const parsed = prepareInput.safeParse(args);
     if (!parsed.success) {
       const fields = [...new Set(parsed.error.issues.map(issue => issue.path[0] ?? 'arguments'))];
-      return { status: 'invalid_input', fields };
+      const guidance = [
+        ...(fields.includes('description') ? [descriptionRequirement] : []),
+        ...(fields.includes('date') ? [dateRequirement] : []),
+      ];
+      return { status: 'invalid_input', fields, guidance };
     }
     const { direction: kind, value, description, date, account, category } = parsed.data;
     if (!kind || value === undefined || !description) {
@@ -102,6 +116,10 @@ export class TransactionPreviews {
           ...(!description ? ['description'] : []),
         ],
       };
+    }
+    const localTransactionDate = date ?? localDate(new Date());
+    if (!date && !transactionDate.safeParse(localTransactionDate).success) {
+      return { status: 'invalid_input', fields: ['date'], guidance: [dateRequirement] };
     }
 
     const [ownerId, accounts, categories] = await Promise.all([
@@ -135,7 +153,7 @@ export class TransactionPreviews {
       description,
       account: selectedAccount.choice,
       category: selectedCategory.choice,
-      date: date ?? localDate(now),
+      date: localTransactionDate,
     };
     this.active = preview;
     const { ownerId: _ownerId, expiresAt, ...display } = preview;

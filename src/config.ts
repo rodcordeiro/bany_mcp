@@ -25,6 +25,7 @@ const envSchema = z.object({
   BANKY_API_URL: optionalSetting(bankyApiUrl),
   BANKY_API_USERNAME: optionalSetting(z.string().trim().min(1)),
   BANKY_API_PASSWORD: optionalSetting(z.string().min(1)),
+  BANKY_TRANSACTION_WRITES: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
   BANKY_OPERATION_STATE_DIR: optionalSetting(z.string().min(1)),
 });
 

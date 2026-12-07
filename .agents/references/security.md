@@ -2,7 +2,7 @@
 
 Fronteiras:
 
-- O servidor acessa MySQL diretamente.
+- As consultas analíticas usam MySQL com acesso somente leitura. O cadastro de transações usa a Banky API com a sessão do titular autenticado.
 - Nao registrar credenciais, connection strings, tokens, payloads sensiveis ou valores reais de `.env`.
 - Nao colocar exemplos com dados pessoais reais em README, AGENTS ou testes.
 
@@ -21,4 +21,4 @@ SQL:
 
 Operacao:
 
-- Evite aumentar permissoes do usuario do banco; este servidor deve permanecer analitico/read-only.
+- Mantenha a credencial MySQL do MCP com acesso somente leitura. Restrinja o acesso ao `.env` e ao diretório de recuperação ao titular local. Os registros de recuperação guardam a identidade necessária para consultar a operação, sem armazenar senha ou token.

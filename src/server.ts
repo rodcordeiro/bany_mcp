@@ -137,6 +137,7 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
   const previews = bankyApi && new TransactionPreviews(bankyApi);
   const operations = bankyApi && previews &&
     new TransactionOperations(bankyApi, previews, config.BANKY_OPERATION_STATE_DIR);
+  const writesEnabled = config.BANKY_TRANSACTION_WRITES;
   const server = new Server(
     {
       name: config.MCP_SERVER_NAME,
@@ -152,8 +153,8 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     return {
       tools: [
-        ...(previews ? [prepareTransactionTool] : []),
-        ...(operations ? [confirmTransactionTool, recoverTransactionTool] : []),
+        ...(operations ? [recoverTransactionTool] : []),
+        ...(operations && writesEnabled ? [prepareTransactionTool, confirmTransactionTool] : []),
         {
           name: 'transactions_overview',
           description: 'Returns summary metrics for income, expense, net, sync status and top categories.',
@@ -290,9 +291,11 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
       const args = parseArgs(request.params.arguments);
 
       if (name === prepareTransactionTool.name && previews) {
+        if (!writesEnabled) return asErrorResult('Banky transaction writes are disabled locally.');
         return asTextResult(await previews.prepare(args));
       }
       if (name === confirmTransactionTool.name && operations) {
+        if (!writesEnabled) return asErrorResult('Banky transaction writes are disabled locally.');
         return asTextResult(await operations.confirm(args));
       }
       if (name === recoverTransactionTool.name && operations) {

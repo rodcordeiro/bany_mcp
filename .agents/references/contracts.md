@@ -15,7 +15,8 @@ Tools declaradas:
 - `feedbacks_list`
 - `feedbacks_quality`
 - `feedbacks_training_queue`
-- `transactions_prepare`, `transactions_confirm`, `transactions_recover` quando URL e credenciais da Banky API estiverem configuradas.
+- `transactions_recover` quando URL e credenciais da Banky API estiverem configuradas.
+- `transactions_prepare` e `transactions_confirm` com a mesma configuração e `BANKY_TRANSACTION_WRITES=true`.
 
 Uso por agentes:
 

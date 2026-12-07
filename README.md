@@ -40,7 +40,9 @@ MCP server em Node.js + TypeScript para analise e acompanhamento de transacoes d
 
 Configure `BANKY_API_URL` com a URL da API até `/api/v1`, `BANKY_API_USERNAME` e `BANKY_API_PASSWORD` no ambiente local. A conexão usa HTTPS, com HTTP reservado para o loopback. Mantenha o `.env` com acesso restrito ao usuário local.
 
-A ferramenta aceita valor, descrição, sentido (`credit` ou `debit`), data opcional (`AAAA-MM-DD`) e conta e categoria por nome ou ID. Use as opções retornadas para esclarecer dados ambíguos. Exiba a prévia e peça confirmação explícita ao titular. A preparação não registra o lançamento e expira em dez minutos.
+Depois de disponibilizar a rota de cadastro idempotente e a consulta de operações na API, configure `BANKY_TRANSACTION_WRITES=true` e reinicie o MCP para habilitar preparação e confirmação. Em rollback, configure `false` e reinicie o MCP antes de alterar a API. Mantenha a consulta da API, as credenciais e a pasta de estado disponíveis enquanto houver confirmações a recuperar.
+
+A ferramenta aceita valor, descrição de até 255 caracteres, sentido (`credit` ou `debit`), data opcional (`AAAA-MM-DD`, de 1970-01-02 a 2038-01-19) e conta e categoria por nome ou ID. Use as opções retornadas para esclarecer dados ambíguos. Exiba a prévia e peça confirmação explícita ao titular. A preparação não registra o lançamento e expira em dez minutos.
 
 1. `transactions_prepare` retorna a prévia e sua referência. Alterar os dados ou reiniciar o MCP antes de confirmar exige nova prévia.
 2. `transactions_confirm` recebe só a referência após você aprovar os dados exibidos. O cadastro depende da rota idempotente e da consulta de operações documentadas na Banky API.

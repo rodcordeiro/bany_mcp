@@ -75,7 +75,7 @@ test('confirms and reconciles through stdio without repeating a transaction writ
   let client;
   t.after(() => client?.close());
 
-  async function restart() {
+  async function restart(writesEnabled = true) {
     await client?.close();
     client = new Client({ name: 'registration-test', version: '0.0.0' });
     await client.connect(new StdioClientTransport({
@@ -89,6 +89,7 @@ test('confirms and reconciles through stdio without repeating a transaction writ
         BANKY_API_URL: `http://127.0.0.1:${fixture.address().port}/api/v1`,
         BANKY_API_USERNAME: 'test-login',
         BANKY_API_PASSWORD: 'secret-password',
+        BANKY_TRANSACTION_WRITES: String(writesEnabled),
         BANKY_OPERATION_STATE_DIR: state,
       },
     }));
@@ -151,12 +152,24 @@ test('confirms and reconciles through stdio without repeating a transaction writ
   assert.equal(receivedPosts[1].body.expectedDirection, 'credit');
   assert.equal(receivedPosts[1].body.category, 'income');
 
-  await restart();
+  await restart(false);
+  const { tools } = await client.listTools();
+  assert.ok(tools.some(tool => tool.name === 'transactions_recover'));
+  assert.ok(!tools.some(tool => ['transactions_prepare', 'transactions_confirm'].includes(tool.name)));
+  for (const [name, args] of [
+    ['transactions_prepare', debit],
+    ['transactions_confirm', creditRef],
+  ]) {
+    const result = await client.callTool({ name, arguments: args });
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, /writes are disabled/);
+  }
   hideResult = false;
   owner = 'unrelated-owner';
   assert.equal((await call('recover', creditRef)).status, 'indeterminate');
   owner = 'test-owner';
   assert.deepEqual(await call('recover', creditRef), { status: 'completed', transactionId: 'txn-2' });
+  await restart();
   assert.deepEqual(await call('confirm', creditRef), { status: 'completed', transactionId: 'txn-2' });
   assert.equal(receivedPosts.length, 2);
 });
