@@ -11,6 +11,7 @@ Repo Nero o projeto foi registrado como `bany-mcp`.
 | Glossario (Net vs Saldo, Feedback legado) | `CONTEXT.md` |
 | Spec grelhada de *contrato* | `docs/spec-contrato-e-dominio.md` |
 | Cadastro de crédito e débito pelo chat | `docs/adrs/0001-cadastro-de-transacoes-pela-api.md` |
+| Transferências entre contas pelo chat | `docs/adrs/0002-transferencias-pelo-chat.md` |
 | Entender entrypoint e pastas | `.agents/references/structure.md` |
 | Entender runtime, transporte e config | `.agents/references/runtime.md` |
 | Entender tools e contratos MCP | `.agents/references/contracts.md` |
