@@ -15,6 +15,7 @@ Tools declaradas:
 - `feedbacks_list`
 - `feedbacks_quality`
 - `feedbacks_training_queue`
+- `transactions_prepare`, `transactions_confirm`, `transactions_recover` quando URL e credenciais da Banky API estiverem configuradas.
 
 Uso por agentes:
 
@@ -26,6 +27,7 @@ Padrao de input:
 - Schemas Zod internos validam argumentos recebidos.
 - `inputSchema` MCP limita propriedades e ranges numericos.
 - `ownerId` pode vir da chamada ou da configuracao padrao, conforme a tool.
+- No cadastro, a identidade vem da sessão da API. A confirmação e a recuperação recebem apenas a referência da operação. A confirmação segue a aprovação explícita da prévia exibida, e a recuperação consulta o resultado sem disparar nova gravação.
 
 Padrao de output:
 

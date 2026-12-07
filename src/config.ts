@@ -21,10 +21,11 @@ const envSchema = z.object({
   DEFAULT_OWNER_ID: z.string().optional(),
   DEFAULT_LOOKBACK_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   MCP_SERVER_NAME: z.string().min(1).default('bany-mcp'),
-  MCP_SERVER_VERSION: z.string().min(1).default('0.2.0'),
+  MCP_SERVER_VERSION: z.string().min(1).default('0.3.0'),
   BANKY_API_URL: optionalSetting(bankyApiUrl),
   BANKY_API_USERNAME: optionalSetting(z.string().trim().min(1)),
   BANKY_API_PASSWORD: optionalSetting(z.string().min(1)),
+  BANKY_OPERATION_STATE_DIR: optionalSetting(z.string().min(1)),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;

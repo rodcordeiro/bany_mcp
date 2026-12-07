@@ -11,6 +11,11 @@ import type { AppConfig } from './config.js';
 import { BankyApi } from './banky-api.js';
 import { prepareTransactionTool, TransactionPreviews } from './transaction-previews.js';
 import {
+  confirmTransactionTool,
+  recoverTransactionTool,
+  TransactionOperations,
+} from './transaction-operations.js';
+import {
   detectExpenseAnomalies,
   getFeedbackOverview,
   getFeedbackQuality,
@@ -130,6 +135,8 @@ function asErrorResult(message: string) {
 export async function startMcpServer(pool: Pool, config: AppConfig) {
   const bankyApi = BankyApi.fromConfig(config);
   const previews = bankyApi && new TransactionPreviews(bankyApi);
+  const operations = bankyApi && previews &&
+    new TransactionOperations(bankyApi, previews, config.BANKY_OPERATION_STATE_DIR);
   const server = new Server(
     {
       name: config.MCP_SERVER_NAME,
@@ -146,6 +153,7 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
     return {
       tools: [
         ...(previews ? [prepareTransactionTool] : []),
+        ...(operations ? [confirmTransactionTool, recoverTransactionTool] : []),
         {
           name: 'transactions_overview',
           description: 'Returns summary metrics for income, expense, net, sync status and top categories.',
@@ -283,6 +291,12 @@ export async function startMcpServer(pool: Pool, config: AppConfig) {
 
       if (name === prepareTransactionTool.name && previews) {
         return asTextResult(await previews.prepare(args));
+      }
+      if (name === confirmTransactionTool.name && operations) {
+        return asTextResult(await operations.confirm(args));
+      }
+      if (name === recoverTransactionTool.name && operations) {
+        return asTextResult(await operations.recover(args));
       }
 
       if (name === 'transactions_overview') {

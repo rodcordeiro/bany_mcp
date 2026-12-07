@@ -74,6 +74,13 @@ export class TransactionPreviews {
     if (active?.reference === reference && active.expiresAt > Date.now()) return active;
   }
 
+  /** Claim a valid preview once so later confirmations resolve through the durable record. */
+  take(reference: string): TransactionPreview | undefined {
+    const preview = this.get(reference);
+    if (preview) this.active = undefined;
+    return preview;
+  }
+
   /** Resolve the transaction fields without writing a transaction. */
   async prepare(args: unknown) {
     this.active = undefined;

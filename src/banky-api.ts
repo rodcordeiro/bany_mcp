@@ -41,6 +41,11 @@ export class BankyApi {
     }
   }
 
+  /** Canonical endpoint for binding local confirmation records to this API. */
+  get endpoint(): string {
+    return this.baseUrl.href;
+  }
+
   /** Obtain the owner from the authenticated session, independent of analytics filters. */
   async ownerId(): Promise<string> {
     return (await this.get('users/me', ownerSchema)).id;
@@ -71,19 +76,36 @@ export class BankyApi {
   }
 
   /** Send an authenticated request, renewing the session once after a 401. */
-  async authorizedRequest(path: string, request: RequestInit): Promise<Response> {
+  async authorizedRequest(path: string, request: RequestInit, ownerId?: string): Promise<Response> {
     const session = this.session();
-    let response = await this.send(path, this.withAuthorization(request, await session));
+    let response = await this.sendAuthorized(path, request, await session, ownerId);
     if (response.status === 401) {
       await response.body?.cancel().catch(() => undefined);
       if (this.accessToken === session) this.accessToken = undefined;
-      response = await this.send(path, this.withAuthorization(request, await this.session()));
+      response = await this.sendAuthorized(path, request, await this.session(), ownerId);
     }
     if (response.status === 401) {
       await response.body?.cancel().catch(() => undefined);
       throw new Error('Banky API did not authorize the configured account.');
     }
     return response;
+  }
+
+  private async sendAuthorized(
+    path: string,
+    request: RequestInit,
+    token: string,
+    ownerId?: string,
+  ): Promise<Response> {
+    if (ownerId !== undefined) {
+      const identity = await this.send('users/me', this.withAuthorization({ method: 'GET' }, token));
+      if (identity.status === 401) return identity;
+      const owner = await this.decode(identity, ownerSchema);
+      if (owner.id !== ownerId) {
+        throw new Error('The configured Banky account differs from the confirmation account.');
+      }
+    }
+    return this.send(path, this.withAuthorization(request, token));
   }
 
   private withAuthorization(request: RequestInit, token: string): RequestInit {
