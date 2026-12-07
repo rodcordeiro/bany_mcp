@@ -5,6 +5,7 @@ MCP server em Node.js + TypeScript para analise e acompanhamento de transacoes d
 ## Recursos
 
 - Interface MCP via `stdio`
+- Prévia de crédito ou débito via Banky API com `transactions_prepare`, quando configurada a conexão HTTP para o MCP local.
 - Conexao direta em MySQL (`bk_tb_transactions`, `bk_tb_categories`, `bk_tb_accounts`)
 - Ferramentas:
   - `transactions_overview`: resumo financeiro do periodo
@@ -34,6 +35,12 @@ MCP server em Node.js + TypeScript para analise e acompanhamento de transacoes d
 3. Opcional:
    - `DEFAULT_OWNER_ID`
    - `DEFAULT_LOOKBACK_DAYS`
+
+## Prévia de lançamento
+
+Configure `BANKY_API_URL` com a URL da API até `/api/v1`, `BANKY_API_USERNAME` e `BANKY_API_PASSWORD` no ambiente local. A conexão usa HTTPS, com HTTP reservado para o loopback. Mantenha o `.env` com acesso restrito ao usuário local.
+
+A ferramenta aceita valor, descrição, sentido (`credit` ou `debit`), data opcional (`AAAA-MM-DD`) e conta e categoria por nome ou ID. Use as opções retornadas para esclarecer dados ambíguos. Exiba a prévia e peça confirmação explícita ao titular. A preparação não registra o lançamento e expira em dez minutos.
 
 ## Execucao
 
