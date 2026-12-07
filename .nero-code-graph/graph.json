@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "target": {
     "repoKey": "bany-mcp",
-    "rootLabel": "bany_mcp"
+    "rootLabel": "C:\\Users\\10001875\\projects\\personal\\projeto-banky\\bany_mcp"
   },
-  "builtAt": "2026-08-26T21:49:55.690Z",
-  "sourceFingerprint": "be69a5e0e49574d0",
+  "builtAt": "2026-12-07T12:38:29.270Z",
+  "sourceFingerprint": "851db5879aecc7d2",
   "extractorId": "typescript-ast",
-  "extractorVersion": "0.1.0",
+  "extractorVersion": "0.1.1",
   "nodes": [
     {
       "id": "file:src/analytics.ts#analytics.ts",
