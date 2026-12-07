@@ -1,7 +1,7 @@
 interface:
   display_name: "Banky MCP Tools"
   short_description: "Consultar e lancar transacoes do Banky"
-  default_prompt: "Use $banky-mcp-tools para consultar dados do Banky ou lancar um credito ou debito com as tools MCP adequadas."
+  default_prompt: "Use $banky-mcp-tools para consultar dados do Banky ou lançar crédito, débito ou transferência entre contas do titular."
 dependencies:
   tools:
     - type: "mcp"

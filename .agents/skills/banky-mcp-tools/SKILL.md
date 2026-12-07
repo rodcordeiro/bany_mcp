@@ -1,6 +1,6 @@
 ---
 name: banky-mcp-tools
-description: Consulta e lançamento pelo servidor MCP `banky`. Use para resumos de transações, gastos no cartão, anomalias, listagens, qualidade e fila de treino de feedbacks, e para lançar um crédito ou débito com prévia, confirmação e recuperação. Mudanças no código do servidor seguem o AGENTS.md do checkout.
+description: Consulta e lançamento pelo servidor MCP `banky`. Use para resumos de transações, gastos no cartão, anomalias, listagens, qualidade e fila de treino de feedbacks, e para lançar crédito, débito ou transferência entre contas do titular com prévia, confirmação e recuperação. Mudanças no código do servidor seguem o AGENTS.md do checkout.
 ---
 
 # Banky MCP Tools
@@ -17,7 +17,7 @@ Se a ferramenta necessária estiver ausente, verifique o registro local com `cod
 
 ## 2. Escolher o caminho
 
-- **Lançamento** de um crédito ou débito, ou recuperação de uma confirmação sem resposta: siga [Lançamento pelo chat](references/registration.md).
+- **Lançamento** de um crédito, débito ou transferência entre contas do titular, ou recuperação de uma confirmação sem resposta: siga [Lançamento pelo chat](references/registration.md).
 - **Consulta** de totais, itens, anomalias ou feedbacks: siga os passos 3 e 4.
 
 **Concluído quando** o pedido tiver um dos dois caminhos.
