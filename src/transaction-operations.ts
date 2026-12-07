@@ -103,21 +103,20 @@ export class TransactionOperations {
   }
 
   private async createTransaction(reference: string, preview: TransactionPreview) {
+    const { description, date, value } = preview;
+    const path = preview.direction === 'transfer' ? 'transactions/transfer' : 'transactions';
+    const details = preview.direction === 'transfer'
+      ? { origin: preview.origin.id, destiny: preview.destiny.id }
+      : { account: preview.account.id, category: preview.category.id, expectedDirection: preview.direction };
+
     try {
-      const response = await this.api.authorizedRequest('transactions', {
+      const response = await this.api.authorizedRequest(path, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'idempotency-key': reference,
         },
-        body: JSON.stringify({
-          description: preview.description,
-          account: preview.account.id,
-          category: preview.category.id,
-          date: preview.date,
-          value: preview.value,
-          expectedDirection: preview.direction,
-        }),
+        body: JSON.stringify({ description, date, value, ...details }),
       }, preview.ownerId);
       if (response.status !== 201) {
         await response.body?.cancel().catch(() => undefined);
